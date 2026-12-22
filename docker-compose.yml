@@ -1,0 +1,41 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: confere_nf
+      MYSQL_USER: confere
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?copie .env.example para .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - dados:/var/lib/mysql
+    ports:
+      - "127.0.0.1:3306:3306"
+    healthcheck:
+      # 127.0.0.1 força TCP: durante a inicialização o MySQL só aceita socket.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u confere -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: mysql+pymysql://confere:${MYSQL_PASSWORD}@db:3306/confere_nf?charset=utf8mb4
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+
+volumes:
+  dados:

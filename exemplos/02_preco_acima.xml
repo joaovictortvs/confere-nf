@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota fictícia, sem assinatura e sem valor fiscal. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe23261244555666000172550010000002021000002020" versao="4.00">
+      <ide><mod>55</mod><serie>1</serie><nNF>202</nNF><dhEmi>2026-12-10T09:00:00-03:00</dhEmi><tpAmb>2</tpAmb></ide>
+      <emit><CNPJ>44555666000172</CNPJ><xNome>Tecno Norte Suprimentos Ltda (fictícia)</xNome></emit>
+      <det nItem="1"><prod><cProd>TON-85</cProd><xProd>Toner preto 85A</xProd><uCom>UN</uCom><qCom>50</qCom><vUnCom>112.00</vUnCom><vProd>5600.00</vProd><xPed>PC-1002</xPed></prod></det>
+      <total><ICMSTot><vProd>5600.00</vProd><vNF>5600.00</vNF></ICMSTot></total>
+    </infNFe>
+  </NFe>
+</nfeProc>

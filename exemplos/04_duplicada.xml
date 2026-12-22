@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota fictícia, sem assinatura e sem valor fiscal. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe23261211222333000181550010000001041000001045" versao="4.00">
+      <ide><mod>55</mod><serie>1</serie><nNF>104</nNF><dhEmi>2026-12-14T09:00:00-03:00</dhEmi><tpAmb>2</tpAmb></ide>
+      <emit><CNPJ>11222333000181</CNPJ><xNome>Papelaria Horizonte Ltda (fictícia)</xNome></emit>
+      <det nItem="1"><prod><cProd>PAP-A4</cProd><xProd>Papel A4 75g, caixa com 10 resmas</xProd><uCom>UN</uCom><qCom>20</qCom><vUnCom>250.00</vUnCom><vProd>5000.00</vProd><xPed>PC-1001</xPed></prod></det>
+      <det nItem="2"><prod><cProd>CAN-AZ</cProd><xProd>Caneta azul, caixa com 50</xProd><uCom>UN</uCom><qCom>10</qCom><vUnCom>45.00</vUnCom><vProd>450.00</vProd><xPed>PC-1001</xPed></prod></det>
+      <total><ICMSTot><vProd>5450.00</vProd><vNF>5450.00</vNF></ICMSTot></total>
+    </infNFe>
+  </NFe>
+</nfeProc>

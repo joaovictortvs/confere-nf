@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Nota fictícia, sem assinatura e sem valor fiscal. -->
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">
+  <NFe>
+    <infNFe Id="NFe23261244555666000172550010000002031000002035" versao="4.00">
+      <ide><mod>55</mod><serie>1</serie><nNF>203</nNF><dhEmi>2026-12-10T09:00:00-03:00</dhEmi><tpAmb>2</tpAmb></ide>
+      <emit><CNPJ>44555666000172</CNPJ><xNome>Tecno Norte Suprimentos Ltda (fictícia)</xNome></emit>
+      <det nItem="1"><prod><cProd>MOU-USB</cProd><xProd>Mouse óptico USB</xProd><uCom>UN</uCom><qCom>100</qCom><vUnCom>32.00</vUnCom><vProd>3200.00</vProd><xPed>PC-1003</xPed></prod></det>
+      <total><ICMSTot><vProd>3200.00</vProd><vNF>3200.00</vNF></ICMSTot></total>
+    </infNFe>
+  </NFe>
+</nfeProc>
