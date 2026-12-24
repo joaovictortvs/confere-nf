@@ -69,3 +69,19 @@ jobs:
             -F arquivo=@exemplos/02_preco_acima.xml | jq -e '.divergencias == 1'
       - if: failure()
         run: docker compose logs
+
+  codespaces:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx --yes @devcontainers/cli up --workspace-folder .
+      - name: Abrir o site dentro do ambiente
+        run: |
+          npx --yes @devcontainers/cli exec --workspace-folder . bash -c '
+            for i in $(seq 60); do
+              curl -fsS http://localhost:8080/api/saude && exit 0
+              sleep 2
+            done
+            docker compose ps -a
+            docker compose logs --tail 50
+            exit 1'
