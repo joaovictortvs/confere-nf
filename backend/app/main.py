@@ -47,6 +47,8 @@ def _resumo(nota: NotaFiscal) -> dict:
         "valor_total": nota.valor_total,
         "status": nota.status,
         "divergencias": len(nota.divergencias),
+        "tipos_divergencia": sorted({d.tipo for d in nota.divergencias}),
+        "valor_divergencia": sum(d.valor_impacto for d in nota.divergencias),
     }
 
 

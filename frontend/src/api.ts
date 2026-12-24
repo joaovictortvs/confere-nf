@@ -16,6 +16,8 @@ export interface NotaResumo {
   valor_total: number;
   status: Status;
   divergencias: number;
+  tipos_divergencia: string[];
+  valor_divergencia: number;
 }
 
 export interface Execucao {
@@ -24,7 +26,13 @@ export interface Execucao {
   recomendacao: "aprovar" | "contestar" | "escalar";
   justificativa: string;
   email_rascunho: string | null;
-  passos: { ferramenta: string; argumentos: Record<string, string>; resultado: unknown }[];
+  passos: Passo[];
+}
+
+export interface Passo {
+  ferramenta: string;
+  argumentos: Record<string, string>;
+  resultado: Record<string, unknown>;
 }
 
 export interface NotaDetalhe extends NotaResumo {

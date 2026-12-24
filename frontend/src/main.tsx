@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import "@fontsource-variable/archivo/wdth.css";
 import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom";
 import { api, sair, temToken } from "./api";
+import { Marca } from "./Marca";
 import { Login } from "./paginas/Login";
 import { Nota } from "./paginas/Nota";
 import { Notas } from "./paginas/Notas";
@@ -22,14 +24,16 @@ function App() {
     <>
       <header className="topo">
         <Link to="/" className="marca">
+          <Marca />
           Confere NF
         </Link>
         {usuario && (
           <span className="usuario">
-            {usuario.nome} · {usuario.perfil}
+            {usuario.nome}
+            <small>{usuario.perfil === "gestor" ? "Gestor" : "Analista"}</small>
           </span>
         )}
-        <button className="discreto" onClick={sair}>
+        <button className="botao-texto" onClick={sair}>
           Sair
         </button>
       </header>

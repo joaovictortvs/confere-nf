@@ -36,6 +36,8 @@ class NotaResumo(BaseModel):
     valor_total: float
     status: str
     divergencias: int
+    tipos_divergencia: list[str]
+    valor_divergencia: float
 
 
 class LinhaComparacao(BaseModel):

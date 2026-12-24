@@ -21,6 +21,11 @@ def test_cenarios_de_demonstracao(cliente, enviar, entrar):
         assert analise.json()["recomendacao"] == recomendacao
         assert analise.json()["passos"]
 
+    lista = cliente.get("/api/notas?status=pendente", headers=entrar()).json()
+    por_numero = {n["numero"]: (n["tipos_divergencia"], n["valor_divergencia"]) for n in lista}
+    assert por_numero["202"] == (["preco"], 600)
+    assert por_numero["101"] == ([], 0)
+
     painel = cliente.get("/api/indicadores", headers=entrar()).json()
     assert painel["pendentes"] == 5
     assert painel["pendentes_com_divergencia"] == 4
