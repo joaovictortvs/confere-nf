@@ -135,3 +135,12 @@ class AgenteExecucao(Base):
     email_rascunho: Mapped[str | None] = mapped_column(Text)
     passos: Mapped[list] = mapped_column(JSON)
     criado_em: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class AgenteChamada(Base):
+    """Uma linha por análise com LLM, inclusive as que falharam. Serve aos limites de uso."""
+
+    __tablename__ = "agente_chamadas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    criado_em: Mapped[datetime] = mapped_column(index=True)

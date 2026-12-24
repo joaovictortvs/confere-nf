@@ -2,14 +2,17 @@ import logging
 from typing import Annotated, Literal
 
 import anthropic
-from fastapi import Depends, FastAPI, HTTPException, UploadFile
+from fastapi import Depends, FastAPI, HTTPException, Request, UploadFile
+from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app import agente, schemas, servico
+from app.config import config
 from app.db import get_db
+from app.limites import LimiteExcedido, falhas_de_login, reservar_analise
 from app.models import Aprovacao, Divergencia, NotaFiscal, Usuario
 from app.nfe import NFeInvalida, ler_nfe
 from app.seguranca import criar_token, senha_confere, usuario_atual
@@ -20,6 +23,11 @@ LIMITE_XML = 1024 * 1024
 app = FastAPI(title="Confere NF", docs_url="/api/docs", openapi_url="/api/openapi.json")
 DB = Annotated[Session, Depends(get_db)]
 Atual = Annotated[Usuario, Depends(usuario_atual)]
+
+
+@app.exception_handler(LimiteExcedido)
+def limite_excedido(_: Request, erro: LimiteExcedido) -> JSONResponse:
+    return JSONResponse({"detail": str(erro)}, 429)
 
 
 def _buscar(db: Session, nota_id: int, bloquear: bool = False) -> NotaFiscal:
@@ -79,10 +87,15 @@ def saude() -> dict:
 
 
 @app.post("/api/login", response_model=schemas.TokenOut)
-def login(dados: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB):
-    usuario = db.scalar(select(Usuario).where(Usuario.email == dados.username.strip().lower()))
+def login(request: Request, dados: Annotated[OAuth2PasswordRequestForm, Depends()], db: DB):
+    email = dados.username.strip().lower()
+    origem = f"{request.client.host if request.client else ''}|{email}"
+    falhas_de_login.verificar(origem)
+    usuario = db.scalar(select(Usuario).where(Usuario.email == email))
     if usuario is None or not senha_confere(dados.password, usuario.senha_hash):
+        falhas_de_login.registrar(origem)
         raise HTTPException(401, "E-mail ou senha incorretos")
+    falhas_de_login.zerar(origem)
     return {"access_token": criar_token(usuario), "usuario": usuario}
 
 
@@ -146,10 +159,12 @@ def detalhar(nota_id: int, db: DB, _: Atual):
 
 
 @app.post("/api/notas/{nota_id}/analise", response_model=schemas.ExecucaoOut, status_code=201)
-def analisar(nota_id: int, db: DB, _: Atual):
+def analisar(nota_id: int, db: DB, usuario: Atual):
     nota = _buscar(db, nota_id)
     if nota.status != "pendente":
         raise HTTPException(409, "Esta nota já foi decidida")
+    if config.anthropic_api_key:
+        reservar_analise(db, usuario.id)
     try:
         execucao = agente.analisar(db, nota)
     except (anthropic.AnthropicError, agente.FalhaDoAgente):

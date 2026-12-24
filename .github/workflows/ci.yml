@@ -49,3 +49,23 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .devcontainer/preparar.sh
+      - run: docker compose up -d --build
+      - name: Entrar e enviar uma nota pelo site
+        run: |
+          for i in $(seq 60); do
+            curl -fsS http://localhost:8080/api/saude && break
+            sleep 2
+          done
+          TOKEN=$(curl -fsS http://localhost:8080/api/login \
+            -d username=gestor@demo.com -d password=demo1234 | jq -r .access_token)
+          curl -fsS http://localhost:8080/ | grep -q "Confere NF"
+          curl -fsS http://localhost:8080/api/notas -H "Authorization: Bearer $TOKEN" \
+            -F arquivo=@exemplos/02_preco_acima.xml | jq -e '.divergencias == 1'
+      - if: failure()
+        run: docker compose logs

@@ -16,6 +16,10 @@ class Config(BaseSettings):
     anthropic_api_key: str = ""
     anthropic_model: str = "claude-haiku-5-5"
 
+    # Só valem com o LLM ativo, que é pago.
+    limite_analises_usuario_hora: int = 10
+    limite_analises_dia: int = 50
+
     # Aumento de preço aceito sem gerar divergência (0.01 = 1%).
     tolerancia_preco: Decimal = Decimal("0.01")
 

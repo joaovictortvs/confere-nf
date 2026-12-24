@@ -4,7 +4,17 @@ Compara notas fiscais eletrônicas com o pedido de compra e o recebimento antes 
 
 **Stack:** React, TypeScript, FastAPI, SQLAlchemy, MySQL e Docker.
 
+![Uma nota com preço acima do pedido é enviada, analisada e contestada](docs/demonstracao.gif)
+
 ## Como rodar
+
+### Pelo navegador, sem instalar nada
+
+[![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/joaovictortvs/confere-nf)
+
+Clique em **Create codespace** e aguarde alguns minutos. Se o site não abrir sozinho, vá na aba **Ports** e abra a porta 8080. O uso conta na cota do Codespaces da sua conta do GitHub, então pare o codespace ao terminar.
+
+### No seu computador
 
 Você precisa do Docker.
 
@@ -53,8 +63,26 @@ flowchart LR
 | `backend/app/regras.py` | Comparar valores e quantidades |
 | `backend/app/servico.py` | Buscar os dados usados pelas regras |
 | `backend/app/agente.py` | Ferramentas, ciclo do agente e travas |
+| `backend/app/limites.py` | Limites de login e de uso do LLM |
 | `backend/app/main.py` | Rotas da API |
 | `frontend/src/paginas` | Telas |
+
+## Avaliação do agente
+
+São [30 notas fictícias](backend/avaliacao/casos.py) com resposta conhecida: 10 corretas e 20 com problemas. Três têm textos que tentam manipular o agente.
+
+| Modo | Recomendações corretas | Quis aprovar nota com problema |
+|---|---|---|
+| [Roteiro fixo, sem IA](backend/avaliacao/resultado_roteiro.md) | 27 de 30 | 0 de 20 |
+| LLM | ainda não medido | ainda não medido |
+
+O roteiro fixo é a base de comparação. Ele erra três casos que pedem interpretação, como uma diferença no total sem explicação.
+
+```bash
+cd backend
+python -m avaliacao.executar         # roteiro fixo, sem custo
+python -m avaliacao.executar --llm   # modelo real, com chamadas pagas
+```
 
 ## Decisões técnicas
 
@@ -63,6 +91,7 @@ flowchart LR
 - **O agente só vê o fornecedor da nota.** O filtro é aplicado no servidor.
 - **Há uma trava contra erros do modelo.** Se ele sugerir aprovar uma nota com divergência, a recomendação muda para "levar ao gestor".
 - **Cada consulta fica registrada**, com argumentos e resultado.
+- **O uso é limitado.** Cinco senhas erradas bloqueiam novas tentativas por 5 minutos. As análises com LLM têm limite por usuário e por dia.
 
 ## Desenvolvimento sem Docker
 
@@ -93,11 +122,12 @@ Testes do backend: `pytest`. Eles usam SQLite por padrão, ou o MySQL indicado e
 - Não valida a assinatura digital nem consulta a SEFAZ.
 - Aceita um pedido por nota.
 - Supõe que o fornecedor usa os mesmos códigos de produto do pedido.
-- Não limita tentativas de login nem o uso do agente. Resolva isso antes de publicar.
+- O bloqueio de login fica na memória de um único processo da API.
+- As senhas de demonstração são públicas. Troque-as ao usar dados reais.
 
 ## Próximos passos
 
-- [ ] Avaliar o agente com cerca de 30 notas de resposta conhecida
-- [ ] Limitar uso e publicar uma demonstração online
+- [ ] Medir o agente com o LLM nas 30 notas
+- [ ] Publicar uma demonstração online
 - [ ] Associar códigos do fornecedor aos códigos internos
 - [ ] Ler notas em PDF

@@ -14,6 +14,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base, get_db
 from app.exemplos import NOTAS
+from app.limites import falhas_de_login
 from app.main import app
 from app.seed import SENHA_DEMO, popular
 
@@ -43,6 +44,7 @@ def cliente(db):
         with Sessao() as sessao:
             yield sessao
 
+    falhas_de_login._falhas.clear()
     app.dependency_overrides[get_db] = sessao_de_teste
     yield TestClient(app)
     app.dependency_overrides.clear()
